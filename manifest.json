@@ -1,0 +1,13 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Terongmen Game",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "terongmen",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "trgmn",
+  "description": "play mister terong destroy everyging"
+}
