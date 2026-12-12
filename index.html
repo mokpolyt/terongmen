@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#111111">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Canyon Brute</title>
@@ -1291,6 +1293,15 @@ $('go').addEventListener('click',startGame);
 $('fs').addEventListener('click',()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 })();
+</script>
+      <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/pwabuilder-sw.js')
+      .then(reg => console.log('PWA Ready!', reg))
+      .catch(err => console.log('PWA Error:', err));
+  });
+}
 </script>
 </body>
 </html>
