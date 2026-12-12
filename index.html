@@ -37,6 +37,8 @@ body{display:flex;align-items:center;justify-content:center}
 #acts .b{width:9.4cqw;height:9.4cqw;font-size:1.45cqw;border-radius:50%;letter-spacing:.05cqw}
 #acts .b small{font-size:1cqw;opacity:.8;font-weight:normal}
 #acts .b.big{width:11cqw;height:11cqw;font-size:1.7cqw}
+.ic{font-size:4.2cqw;line-height:1;pointer-events:none}
+#bKick{right:23.8cqw;bottom:5cqw}
 #bPunch{right:12.6cqw;bottom:2cqw}
 #bSlap{right:1.8cqw;bottom:4.6cqw}
 #bStomp{right:12.6cqw;bottom:13.3cqw}
@@ -70,17 +72,18 @@ body{display:flex;align-items:center;justify-content:center}
       <button class="b dn" data-k="down">&#9660;</button>
     </div>
     <div id="acts">
-      <button class="b big" id="bPunch" data-a="punch">PUNCH<small>J</small></button>
-      <button class="b" id="bSlap" data-a="slap">SLAP<small>wind &middot; K</small></button>
-      <button class="b" id="bStomp" data-a="stomp">STOMP<small>L</small><div class="cd" id="cdS"></div><div class="cdt" id="cdSt"></div></button>
-      <button class="b" id="bShock" data-a="shock">SHOCK<small>U</small><div class="cd" id="cdE"></div><div class="cdt" id="cdEt"></div></button>
+      <button class="b big" id="bPunch" data-a="punch"><span class="ic">👊</span></button>
+      <button class="b" id="bKick" data-a="kick"><span class="ic">🦵</span></button>
+      <button class="b" id="bSlap" data-a="slap"><span class="ic">💨</span></button>
+      <button class="b" id="bStomp" data-a="stomp"><span class="ic">🦘</span><div class="cd" id="cdS"></div><div class="cdt" id="cdSt"></div></button>
+      <button class="b" id="bShock" data-a="shock"><span class="ic">⚡</span><div class="cd" id="cdE"></div><div class="cdt" id="cdEt"></div></button>
     </div>
   </div>
   <div id="overlay">
     <h1 id="ovT">CANYON BRUTE</h1>
     <p id="ovP">A band of soldiers has cornered you in the canyon. Smash all 7, then walk right to the oasis. If you fall, you return from the sky after 4 seconds.<br>
     Move: <kbd>Arrows</kbd>/<kbd>WASD</kbd> &nbsp; Punch: <kbd>J</kbd> &nbsp; Slap (huge wind, throws up to 3): <kbd>K</kbd><br>
-    Jump &amp; Stomp (every 7s): <kbd>L</kbd> &nbsp; Lightning (every 8s): <kbd>U</kbd> &nbsp; or use the on-screen buttons</p>
+    Jump-stomp (every 7s): <kbd>L</kbd> &nbsp; Spin kick: <kbd>I</kbd> &nbsp; Lightning (every 8s): <kbd>U</kbd> &nbsp; or use the on-screen buttons</p>
     <button id="go">START</button>
   </div>
 </div>
@@ -181,7 +184,7 @@ let fx=[],bullets=[],enemies=[],P=null,spawnQ=[],kills=0,mode='menu',hitstop=0,s
 const A={L:-12.5,R:12.5,cx:0,travel:false,ZMIN:-3.8,ZMAX:3.6};
 const tOK=()=>tank&&tank.hp>0&&tank.state!=='enter';
 const keys={left:0,right:0,up:0,down:0};
-const press={punch:-9,slap:-9,stomp:-9,shock:-9};
+const press={punch:-9,slap:-9,stomp:-9,shock:-9,kick:-9};
 function want(n){if(T()-press[n]<.25){press[n]=-9;return true;}return false;}
 
 /* ---------- audio ---------- */
@@ -195,12 +198,17 @@ function noise(d,f1,f2,v,type){if(!AC)return;const t=AC.currentTime,s=AC.createB
   const fl=AC.createBiquadFilter();fl.type=type||'lowpass';fl.frequency.setValueAtTime(f1,t);fl.frequency.exponentialRampToValueAtTime(f2,t+d);
   const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
   s.connect(fl);fl.connect(g);g.connect(AC.destination);s.start(t);s.stop(t+d);}
+const SB='https://gjyeknwtoofpuvoaftfj.supabase.co/storage/v1/object/public/suara/';
+const SND={roar:SB+'teriak.mp3',punch:SB+'pukl.mp3',zap:SB+'dragon-studio-electric-discharge-386160.mp3'},SA={};
+for(const k in SND){try{const a=new Audio(SND[k]);a.preload='auto';a.addEventListener('error',()=>{a.bad=1;});SA[k]=a;}catch(e){}}
+function playS(k,fb){const a=SA[k];if(a&&!a.bad){try{const c=a.cloneNode();c.volume=k==='roar'?1:.8;const p=c.play();if(p&&p.catch)p.catch(()=>{if(fb)fb();});return;}catch(e){}}if(fb)fb();}
 function sfx(k){switch(k){
-  case'hit':tone('sine',160,50,.12,.5);noise(.1,900,200,.5);break;
+  case'hit':playS('punch',()=>{tone('sine',160,50,.12,.5);noise(.1,900,200,.5);});break;
+  case'roar':playS('roar',()=>{tone('sawtooth',180,60,1.4,.4);noise(1.2,1500,200,.5,'bandpass');});break;
   case'swing':noise(.15,500,1500,.18,'bandpass');break;
   case'wind':noise(.7,300,2200,.45,'bandpass');tone('sine',120,300,.6,.12);break;
   case'stomp':tone('sine',110,28,.6,.9);noise(.5,500,60,.8);break;
-  case'zap':tone('sawtooth',1400,90,.35,.28);noise(.4,6000,800,.45,'highpass');break;
+  case'zap':playS('zap',()=>{tone('sawtooth',1400,90,.35,.28);noise(.4,6000,800,.45,'highpass');});break;
   case'hurt':tone('square',220,90,.14,.18);break;
   case'shot':noise(.09,3000,500,.35,'highpass');tone('square',300,60,.08,.1);break;
   case'thud':tone('sine',90,40,.2,.4);break;
@@ -362,7 +370,7 @@ function nearestEnemy(maxd){let b=null,bd=maxd;for(const e of enemies){if(e.dead
 function beginAct(a){
   const p=P,mx=keys.right-keys.left;
   if(!mx){const n=nearestEnemy(9);if(n)p.face=n.x>=p.x?1:-1;}
-  p.act=a;p.t=0;p.did=false;
+  p.act=a;p.t=0;p.did=false;p.did2=false;
   if(a==='stomp'){p.cdS=7;p.vy=15;p.phase=0;sfx('swing');}
   if(a==='shock'){p.cdE=8;}
   if(a==='punch')sfx('swing');
@@ -377,23 +385,27 @@ function updPlayer(dt){
     f.tum.rotation.z=p.rz;f.root.position.set(p.x,p.ry,p.z);poseBase(f,0,0,p.breath);setFacing(f,p.face);flashFig(f,0,0);
     p.sh.position.set(p.x,.045,p.z);return;}
   if(p.st!=='ok'){updPState(dt);return;}
+  p.roarT-=dt;if(p.roarT<=0&&!p.act&&p.lock<=0&&!p.win&&mode==='play'){p.roarT=20+R()*23;p.act='roar';p.t=0;sfx('roar');ringFx(p.x,p.z,0xc58cff,9,.9);banner('ROOAAR!',1000);shake=Math.max(shake,.6);}
   const mx=keys.right-keys.left,mz=keys.down-keys.up;
   if(!p.act&&p.lock<=0&&!p.win){
     if(p.cdS<=0&&want('stomp'))beginAct('stomp');
     else if(p.cdE<=0&&want('shock'))beginAct('shock');
+    else if(want('kick'))beginAct('kick');
     else if(want('slap'))beginAct('slap');
     else if(want('punch'))beginAct('punch');
   }
   let sp=1;
   if(p.act==='punch')sp=.35;else if(p.act==='slap'||p.act==='shock')sp=0;else if(p.act==='stomp')sp=.85;
-  if(p.lock>0||p.win)sp=0;
+  if(p.lock>0||p.win||p.act==='roar')sp=0;
   if(mx&&!p.act&&sp>0)p.face=mx;
-  const vxm=mx*6.4*sp,vzm=(p.act==='stomp'?0:mz*4.6*sp);
+  const vxm=p.act==='stomp'?p.face*7+mx*2:p.act==='kick'?p.face*4.5:mx*6.4*sp,vzm=(p.act==='stomp'?0:mz*4.6*sp);
   p.x=clamp(p.x+vxm*dt,A.L,A.R);p.z=clamp(p.z+vzm*dt,A.ZMIN,A.ZMAX);
   p.moving=Math.abs(vxm)+Math.abs(vzm)>.1;
   if(p.moving)p.walk+=dt*9;
   /* actions */
-  if(p.act){p.t+=dt;
+  if(p.act==='kick'){p.t+=dt;if(p.t>=.18&&!p.did){p.did=true;doKick();}if(p.t>=.36&&!p.did2){p.did2=true;doKick();}if(p.t>=.55)p.act=null;}
+  else if(p.act==='roar'){p.t+=dt;if(p.t>=2.2)p.act=null;}
+  else if(p.act){p.t+=dt;
     if(p.act==='punch'){
       if(p.t<.14)p.x=clamp(p.x+p.face*3.2*dt,A.L,A.R);
       if(!p.did&&p.t>=.1){p.did=true;doPunch();}
@@ -437,11 +449,20 @@ function updPlayer(dt){
   if(p.win){for(const a of[f.armL,f.armR]){a.pivot.rotation.set(-2.7+Math.sin(p.breath*3)*.1,0,0);a.elbow.rotation.x=-1.2;}f.armL.pivot.rotation.z=-.5;f.armR.pivot.rotation.z=.5;}
   setFacing(f,p.face);
   f.root.position.set(p.x,p.y,p.z);f.tum.rotation.z=0;
+  f.head.rotation.x=p.act==='roar'?-.5:0;
+  if(p.act==='kick'){f.turn.rotation.y+=p.t/.55*Math.PI*2*-p.face;f.legR.pivot.rotation.x=-1.5;f.legR.elbow.rotation.x=.1;f.legL.pivot.rotation.x=.4;f.armL.pivot.rotation.set(0,0,-1.3);f.armR.pivot.rotation.set(0,0,1.3);f.torso.rotation.x=-.15;}
+  else if(p.act==='roar'){const bt=Math.sin(p.t*16);f.torso.rotation.x=-.25;f.armL.pivot.rotation.set(-1.1+.4*bt,0,-.5);f.armR.pivot.rotation.set(-1.1-.4*bt,0,.5);f.armL.elbow.rotation.x=f.armR.elbow.rotation.x=-2;
+    if(Math.floor(p.t*8)!==Math.floor((p.t-dt)*8)){shake=Math.max(shake,.2);sfx('thud');burst(p.x,2.4,p.z+.5,0xffffff,4,3,2,.7);}}
   flashFig(f,p.flash>0?.8:0,0xff2020);
   p.sh.position.set(p.x,.045,p.z);p.sh.scale.setScalar(2.1/(1+p.y*.25));
 }
 function handPos(f,p){return new THREE.Vector3(p.x+p.face*1.5,p.y+2.5,p.z);}
 
+function doKick(){let hit=false;
+  for(const e of enemies){if(e.dead||e.state==='air'||e.state==='down')continue;const dx=(e.x-P.x)*P.face;
+    if(dx>-1&&dx<3.8&&Math.abs(e.z-P.z)<1.8){hurtE(e,24,{stun:.4,kx:P.face*9,col:0xffffff});burst(e.x-P.face*.3,e.f.scale*1.3,e.z+.5,0xffe27a,10,8,4);hit=true;}}
+  if(tOK()&&(tank.x-P.x)*P.face>-.5&&(tank.x-P.x)*P.face<4.8&&Math.abs(tank.z-P.z)<2.4){hurtT(16);hit=true;}
+  if(hit){hitstop=.06;shake=Math.max(shake,.25);sfx('hit');}else sfx('swing');}
 function doPunch(){
   let hit=false;
   for(const e of enemies){if(e.dead||e.state==='air'||e.state==='down')continue;
@@ -770,7 +791,7 @@ function startGame(){
   initAudio();
   while(dyn.children.length)dyn.remove(dyn.children[0]);
   fx=[];bullets=[];enemies=[];tank=null;giants=[];stage=0;deaths=0;tankT=0;A.L=-12.5;A.R=12.5;A.cx=0;A.travel=false;$('respawn').style.opacity=0;kills=0;hitstop=0;shake=0;winT=0;overT=0;
-  P=makePlayer();camX=P.x*.6;
+  P=makePlayer();P.roarT=20+R()*23;camX=P.x*.6;
   const delays=[0,.6,1.3,2.2,8,11,14];
   spawnQ=delays.map((d,i)=>({d,cfg:COSTUMES[i],side:i%2?1:-1,i}));
   mode='play';$('overlay').classList.add('hide');banner('FIGHT!',1100);
@@ -831,7 +852,7 @@ frame();
 
 /* ---------- input ---------- */
 const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
-const AM={KeyJ:'punch',Space:'punch',KeyK:'slap',KeyL:'stomp',KeyU:'shock'};
+const AM={KeyJ:'punch',Space:'punch',KeyK:'slap',KeyL:'stomp',KeyU:'shock',KeyI:'kick'};
 addEventListener('keydown',e=>{
   if(KM[e.code]){keys[KM[e.code]]=1;e.preventDefault();}
   if(AM[e.code]){if(!e.repeat)press[AM[e.code]]=T();e.preventDefault();}
